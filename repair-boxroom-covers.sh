@@ -2,7 +2,7 @@
 set -u
 
 # BOXROOM Missing Cover Repair
-# Copies Steam's library_600x900.jpg to BOXROOM's boxart.jpg
+# Copies Steam cached cover art to BOXROOM's boxart.jpg
 # ONLY if boxart.jpg does not already exist
 
 BOXROOM_APPID="4335460"
@@ -30,15 +30,35 @@ Options:
   --dry-run              Show what would be copied, but do not copy files.
 
   -h, --help             Show this help.
-
-Example:
-  $(basename "$0")
-
-Example with custom paths:
-  $(basename "$0") \\
-    --steam-cache "\$HOME/.steam/steam/appcache/librarycache" \\
-    --boxroom-cache "\$HOME/.local/share/Steam/steamapps/compatdata/$BOXROOM_APPID/pfx/drive_c/users/steamuser/AppData/LocalLow/NestedLoop/BOXROOM/steam_cache_v2"
 EOF
+}
+
+# Steam may store usable cover art as:
+#   <appid>/library_600x900.jpg
+# or:
+#   <appid>/<hash>/library_capsule.jpg
+#
+# Top-level <hash>.jpg files are ignored because they appear to be icons.
+find_cover() {
+    local steam_folder="$1"
+    local cover=""
+
+    # Best case: explicit vertical Steam library cover.
+    cover="$(find "$steam_folder" -type f -name "library_600x900.jpg" -print -quit 2>/dev/null)"
+    if [[ -n "$cover" ]]; then
+        printf '%s\n' "$cover"
+        return 0
+    fi
+
+    # Common Steam cache layout:
+    # <appid>/<hash>/library_capsule.jpg
+    cover="$(find "$steam_folder" -type f -name "library_capsule.jpg" -print -quit 2>/dev/null)"
+    if [[ -n "$cover" ]]; then
+        printf '%s\n' "$cover"
+        return 0
+    fi
+
+    return 1
 }
 
 # Handling args
@@ -126,7 +146,7 @@ for game_dir in "$boxroom_cache"/*; do
         continue
     fi
 
-    cover="$(find "$steam_folder" -type f -name "library_600x900.jpg" -print -quit 2>/dev/null)"
+    cover="$(find_cover "$steam_folder")"
 
     if [[ -n "$cover" ]]; then
         if (( dry_run )); then
@@ -136,6 +156,7 @@ for game_dir in "$boxroom_cache"/*; do
         else
             cp -- "$cover" "$box_art"
             echo "[COPIED] $app_id"
+            echo "  from: $cover"
         fi
 
         ((copied++))
