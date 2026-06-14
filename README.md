@@ -106,6 +106,10 @@ The script:
 * does not modify Steam files
 * supports `--dry-run`
 
+## Credits 
+
+[MidgetBrony/BOXROOM-CoverArt-Fixer](https://github.com/MidgetBrony/BOXROOM-CoverArt-Fixer) for making the powershell script, that bash script was based off
+
 ## License
 
 MIT License.
