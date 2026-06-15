@@ -9,6 +9,11 @@ It copies Steam’s:
 library_600x900.jpg
 ```
 
+If `library_600x900.jpg` is not fount, then it tries to detect
+```text
+<hash>/library_capsule.jpg
+```
+
 to BOXROOM’s:
 
 ```text
